@@ -22,6 +22,7 @@ export type Database = {
           nome: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           distrito_id: string
@@ -53,6 +54,7 @@ export type Database = {
           nome: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -75,6 +77,7 @@ export type Database = {
           nome: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           concelho_id: string
           created_at?: string
@@ -111,6 +114,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -153,6 +157,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           employee_number: string
@@ -200,6 +205,7 @@ export type Database = {
           requester_name: string
           requester_user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           alert_id: string
           alert_type: string
@@ -230,6 +236,7 @@ export type Database = {
           response: boolean
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           alert_id: string
           id?: string
@@ -254,6 +261,7 @@ export type Database = {
           message: string
           responder_name: string
         }
+        ComputedFields: never
         Insert: {
           alert_id: string
           created_at?: string
@@ -278,6 +286,7 @@ export type Database = {
           nome: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           freguesia_id: string
@@ -310,6 +319,7 @@ export type Database = {
           service_type: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           current_number?: number
@@ -334,6 +344,7 @@ export type Database = {
           updated_at: string | null
           value: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -361,6 +372,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -389,6 +401,7 @@ export type Database = {
           id: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           current_number?: number
           id?: string
@@ -411,6 +424,7 @@ export type Database = {
           user_id: string
           user_name: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
@@ -473,6 +487,7 @@ export type Database = {
           user_id: string
           vehicle_id: string
         }
+        ComputedFields: never
         Insert: {
           ambulance_number?: string | null
           created_at?: string
@@ -562,6 +577,7 @@ export type Database = {
           updated_at: string
           year: number | null
         }
+        ComputedFields: never
         Insert: {
           ambulance_number?: string | null
           created_at?: string
@@ -593,7 +609,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      auto_complete_old_services: { Args: never; Returns: undefined }
+      auto_complete_old_services: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       check_codu_exists: {
         Args: { codu_number: string }
         Returns: {
@@ -604,7 +623,7 @@ export type Database = {
         }[]
       }
       get_all_users_details: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           access_role: Database["public"]["Enums"]["app_role"]
           created_at: string
@@ -620,7 +639,7 @@ export type Database = {
         }[]
       }
       get_current_user_role: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["app_role"]
       }
       get_exits_for_stats: {
@@ -687,7 +706,7 @@ export type Database = {
         }[]
       }
       get_users_with_email: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           email: string
@@ -701,7 +720,7 @@ export type Database = {
         }[]
       }
       get_vehicle_exits_with_privacy: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           ambulance_number: string
           created_at: string
