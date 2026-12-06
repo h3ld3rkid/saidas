@@ -15,7 +15,7 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-// How often (ms) the app re-checks the account status while a session is open.
+// Intervalo (ms) para revalidar o estado da conta enquanto a sessão está aberta
 const ACCOUNT_CHECK_INTERVAL_MS = 60_000;
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
@@ -25,9 +25,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [requiresPasswordChange, setRequiresPasswordChange] = useState(false);
   const checkingRef = useRef(false);
 
-  // Verifies the account is still allowed to be signed in. If an administrator
-  // blocked the account (manually or after failed attempts) while a session was
-  // already open, that session is terminated immediately.
+  // Valida se a conta continua autorizada. Se um administrador bloquear a conta
+  // (manualmente ou após 3 tentativas falhadas) enquanto houver sessão ativa,
+  // termina a sessão de imediato e expulsa o utilizador com aviso.
   const verifyAccountStatus = async (userId: string) => {
     if (checkingRef.current) return;
     checkingRef.current = true;
@@ -39,7 +39,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         .eq('user_id', userId)
         .maybeSingle();
 
-      // Network/RLS hiccup or missing profile: keep the session, do not kick out.
+      // Falha temporária de rede/RLS: não expulsa para evitar falsos positivos
       if (error || !profile) return;
 
       if (profile.manually_blocked || !profile.is_active) {
@@ -64,13 +64,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   useEffect(() => {
-    // Set up auth state listener
+    // Listener do estado de autenticação
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
         setSession(session);
         setUser(session?.user ?? null);
 
-        // Check if user needs to change password
         if (session?.user?.user_metadata?.force_password_change === true) {
           setRequiresPasswordChange(true);
         } else {
@@ -79,19 +78,18 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
         setLoading(false);
 
-        // Re-validate the account on every sign-in / token refresh
+        // Revalida a conta a cada login ou renovação de token
         if (session?.user) {
           verifyAccountStatus(session.user.id);
         }
       }
     );
 
-    // Check for existing session
+    // Verificação de sessão existente ao abrir a app
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
       setUser(session?.user ?? null);
 
-      // Check if user needs to change password
       if (session?.user?.user_metadata?.force_password_change === true) {
         setRequiresPasswordChange(true);
       } else {
@@ -100,7 +98,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
       setLoading(false);
 
-      // A session restored from storage must also be validated
+      // Sessão recuperada da cache local também é revalidada
       if (session?.user) {
         verifyAccountStatus(session.user.id);
       }
@@ -110,8 +108,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Keep the open session in sync with the account status:
-  // periodic check + check whenever the app regains focus.
+  // Mantém a sessão sincronizada com o estado da conta:
+  // verificação a cada 60s + sempre que o utilizador volta à app/janela
   useEffect(() => {
     if (!user) return;
 
@@ -152,7 +150,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       return { error };
     }
 
-    // Check if user profile is active
+    // Validação imediata no momento do login
     if (data?.user) {
       const { data: profile, error: profileError } = await supabase
         .from('profiles')
