@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { resetAccountAfterRecovery } from "./reset-account.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -109,13 +110,9 @@ serve(async (req) => {
       );
     }
 
-    // If user was auto-locked (not manually blocked), reactivate
-    if (!profile.is_active && !profile.manually_blocked) {
-      await supabase
-        .from("profiles")
-        .update({ is_active: true, failed_login_attempts: 0, locked_at: null })
-        .eq("user_id", authUser.id);
-    }
+    // A newly generated password always starts with a clean attempt counter.
+    // Manually blocked accounts have already been rejected above.
+    await resetAccountAfterRecovery(supabase, authUser.id);
 
     // Send via Telegram
     const telegramBotToken = Deno.env.get("TELEGRAM_BOT_TOKEN");
