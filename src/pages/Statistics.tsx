@@ -504,7 +504,7 @@ export default function Statistics() {
           id: r.id,
           serviceNumber: r.total_service_number ?? r.service_number,
           registrar: r.user_id ? (userNames[r.user_id] || 'Utilizador') : '—',
-+         crew: crewIds.length ? crewIds.map((id) => userNames[id] || 'Utilizador').join(', ') : '—',
+          crew: crewIds.length ? crewIds.map((id) => userNames[id] || 'Utilizador').join(', ') : '—',
           missing,
         });
       }
@@ -1056,7 +1056,7 @@ export default function Statistics() {
                         <th className="text-left p-2">Nº Ficha</th>
                         <th className="text-left p-2">Em falta</th>
                         <th className="text-left p-2">Registou</th>
-+                       <th className="text-left p-2">Tripulação</th>
+                        <th className="text-left p-2">Tripulação</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1073,7 +1073,7 @@ export default function Statistics() {
                             </div>
                           </td>
                           <td className="p-2 whitespace-nowrap">{row.registrar}</td>
-+                         <td className="p-2">{row.crew}</td>
+                          <td className="p-2">{row.crew}</td>
                         </tr>
                       ))}
                     </tbody>
