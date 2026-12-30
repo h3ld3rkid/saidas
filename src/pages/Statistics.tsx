@@ -421,7 +421,7 @@ export default function Statistics() {
     let pem = 0;
     let reserve = 0;
     let completed = 0;
-    const incompleteList: { id: string; serviceNumber: number | null; missing: string[] }[] = [];
+   const incompleteList: { id: string; serviceNumber: number | null; registrar: string; crew: string; missing: string[] }[] = [];
     const missingCounts = { purpose: 0, name: 0, age: 0, address: 0, vehicle: 0, crew: 0, location: 0 };
     const incompleteByRegistrar = new Map<string, number>();
 
@@ -503,6 +503,8 @@ export default function Statistics() {
         incompleteList.push({
           id: r.id,
           serviceNumber: r.total_service_number ?? r.service_number,
+          registrar: r.user_id ? (userNames[r.user_id] || 'Utilizador') : '—',
++         crew: crewIds.length ? crewIds.map((id) => userNames[id] || 'Utilizador').join(', ') : '—',
           missing,
         });
       }
@@ -1053,6 +1055,8 @@ export default function Statistics() {
                       <tr>
                         <th className="text-left p-2">Nº Ficha</th>
                         <th className="text-left p-2">Em falta</th>
+                        <th className="text-left p-2">Registou</th>
++                       <th className="text-left p-2">Tripulação</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1068,6 +1072,8 @@ export default function Statistics() {
                               ))}
                             </div>
                           </td>
+                          <td className="p-2 whitespace-nowrap">{row.registrar}</td>
++                         <td className="p-2">{row.crew}</td>
                         </tr>
                       ))}
                     </tbody>
