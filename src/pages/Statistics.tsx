@@ -68,6 +68,7 @@ export default function Statistics() {
   const [filterMunicipality, setFilterMunicipality] = useState<string>('all');
   const [filterParish, setFilterParish] = useState<string>('all');
   const [filterType, setFilterType] = useState<string>('all');
+  const [filterVolunteer, setFilterVolunteer] = useState<string>('all');
 
   const years = useMemo(() => {
     const y = now.getFullYear();
@@ -390,6 +391,25 @@ export default function Statistics() {
     return { districts: sort(districts), municipalities: sort(municipalities), parishes: sort(parishes) };
   }, [yearRows, filterDistrict, filterMunicipality]);
 
+  const volunteerOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    rows.forEach((r) => {
+      const ids = new Set<string>();
+      (r.crew || '')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .forEach((id) => ids.add(id));
+      if (peopleMode === 'with-opcom' && r.user_id) {
+        ids.add(r.user_id);
+      }
+      ids.forEach((id) => counts.set(id, (counts.get(id) || 0) + 1));
+    });
+    return Array.from(counts.entries())
+      .map(([id, count]) => ({ id, name: userNames[id] || 'Utilizador', count }))
+      .sort((a, b) => a.name.localeCompare(b.name, 'pt'));
+  }, [rows, userNames, peopleMode]);
+
   const filteredRows = useMemo(() => {
     return rows.filter((r) => {
       if (filterDistrict !== 'all' && r.patient_district !== filterDistrict) return false;
@@ -402,9 +422,15 @@ export default function Statistics() {
           if (key === 'Emergência/CODU') return false;
         } else if (key !== filterType) return false;
       }
+      if (filterVolunteer !== 'all') {
+        const crewIds = (r.crew || '').split(',').map((s) => s.trim()).filter(Boolean);
+        const inCrew = crewIds.includes(filterVolunteer);
+        const isRegistrar = peopleMode === 'with-opcom' && r.user_id === filterVolunteer;
+        if (!inCrew && !isRegistrar) return false;
+      }
       return true;
     });
-  }, [rows, filterDistrict, filterMunicipality, filterParish, filterType]);
+  }, [rows, filterDistrict, filterMunicipality, filterParish, filterType, filterVolunteer, peopleMode]);
 
   const stats = useMemo(() => {
     const total = filteredRows.length;
@@ -421,7 +447,7 @@ export default function Statistics() {
     let pem = 0;
     let reserve = 0;
     let completed = 0;
-   const incompleteList: { id: string; serviceNumber: number | null; registrar: string; crew: string; missing: string[] }[] = [];
+    const incompleteList: { id: string; serviceNumber: number | null; registrar: string; crew: string; missing: string[] }[] = [];
     const missingCounts = { purpose: 0, name: 0, age: 0, address: 0, vehicle: 0, crew: 0, location: 0 };
     const incompleteByRegistrar = new Map<string, number>();
 
@@ -672,10 +698,25 @@ export default function Statistics() {
             <SelectItem value="Outro">Outro</SelectItem>
           </SelectContent>
         </Select>
-        {(filterDistrict !== 'all' || filterMunicipality !== 'all' || filterParish !== 'all' || filterType !== 'all') && (
+        <Select value={filterVolunteer} onValueChange={setFilterVolunteer}>
+          <SelectTrigger className="w-[240px]"><SelectValue placeholder="Socorrista" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Todos os socorristas</SelectItem>
+            {volunteerOptions.map((v) => (
+              <SelectItem key={v.id} value={v.id}>{v.name} ({v.count})</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {(filterDistrict !== 'all' || filterMunicipality !== 'all' || filterParish !== 'all' || filterType !== 'all' || filterVolunteer !== 'all') && (
           <button
             className="text-xs text-muted-foreground underline self-center"
-            onClick={() => { setFilterDistrict('all'); setFilterMunicipality('all'); setFilterParish('all'); setFilterType('all'); }}
+            onClick={() => {
+              setFilterDistrict('all');
+              setFilterMunicipality('all');
+              setFilterParish('all');
+              setFilterType('all');
+              setFilterVolunteer('all');
+            }}
           >
             Limpar filtros
           </button>
