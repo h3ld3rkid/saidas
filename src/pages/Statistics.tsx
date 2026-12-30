@@ -422,7 +422,7 @@ export default function Statistics() {
     let reserve = 0;
     let completed = 0;
     const incompleteList: { id: string; serviceNumber: number | null; missing: string[] }[] = [];
-    const missingCounts = { purpose: 0, name: 0, age: 0, gender: 0, address: 0, vehicle: 0, crew: 0, location: 0 };
+    const missingCounts = { purpose: 0, name: 0, age: 0, address: 0, vehicle: 0, crew: 0, location: 0 };
     const incompleteByRegistrar = new Map<string, number>();
 
 
@@ -486,7 +486,6 @@ export default function Statistics() {
         if (!r.purpose || !r.purpose.trim()) missing.push('Motivo');
         if (!r.patient_name || !r.patient_name.trim()) missing.push('Nome');
         if (r.patient_age == null) missing.push('Idade');
-        if (!r.patient_gender || !r.patient_gender.trim()) missing.push('Sexo');
         if (!r.patient_address || !r.patient_address.trim()) missing.push('Morada');
         if (!r.patient_district && !r.patient_municipality && !r.patient_parish) {
           missing.push('Localidade');
@@ -499,7 +498,6 @@ export default function Statistics() {
         if (missing.includes('Motivo')) missingCounts.purpose++;
         if (missing.includes('Nome')) missingCounts.name++;
         if (missing.includes('Idade')) missingCounts.age++;
-        if (missing.includes('Sexo')) missingCounts.gender++;
         if (missing.includes('Morada')) missingCounts.address++;
         if (r.user_id) incompleteByRegistrar.set(r.user_id, (incompleteByRegistrar.get(r.user_id) || 0) + 1);
         incompleteList.push({
@@ -1034,7 +1032,6 @@ export default function Statistics() {
                   ['Sem motivo', stats.missingCounts.purpose],
                   ['Sem nome', stats.missingCounts.name],
                   ['Sem idade', stats.missingCounts.age],
-                  ['Sem sexo', stats.missingCounts.gender],
                   ['Sem morada', stats.missingCounts.address],
                   ['Sem localidade', stats.missingCounts.location],
                   ['Sem viatura', stats.missingCounts.vehicle],
